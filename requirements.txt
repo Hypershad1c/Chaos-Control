@@ -1,0 +1,4 @@
+rich          # nice terminal UI / tables
+questionary   # interactive prompts
+python-nmap   # nmap wrapper
+requests
