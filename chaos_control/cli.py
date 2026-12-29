@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import click
+import shlex
 
 from chaos_control import __version__
 from chaos_control import config, ui, utils
@@ -125,9 +126,9 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     return 0
 
-import shlex
 
 def interactive_loop() -> int:
+    ui.banner()
     click.echo(cli.get_help(click.Context(cli)))
     ui.info("Type a command, 'help', or 'exit'.")
     while True:
