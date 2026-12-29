@@ -1,18 +1,25 @@
-"""Rich terminal UI helpers."""
+"""Rich terminal UI helpers, CHAOS-CONTROL theme."""
 
 from __future__ import annotations
 
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeElapsedColumn
-from rich.syntax import Syntax
-from rich.markdown import Markdown
+import time
+
 from rich import box
+from rich.align import Align
+from rich.console import Console, Group
+from rich.live import Live
+from rich.panel import Panel
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
+from rich.syntax import Syntax
+from rich.table import Table
+from rich.text import Text
+
+from banner import SHADOW  # inside a package: from .banner import SHADOW
 
 console = Console()
 
-CYAN = "cyan"
+# Old names kept so existing calls still work
+CYAN = "bright_red"  # main accent is now red
 GREEN = "green"
 YELLOW = "yellow"
 RED = "red"
@@ -20,63 +27,88 @@ MAGENTA = "magenta"
 BLUE = "blue"
 BOLD = "bold"
 
+FRAMES = ["bright_red", "red", "dark_red", "bright_red"]
+
+
+def _banner_frame(color: str) -> Panel:
+    content = Group(
+        Align.center(Text(SHADOW, style=color)),
+        Align.center(Text("CHAOS-CONTROL", style="bold bright_red")),
+        Align.center(Text("ALL-IN-ONE CLI SECURITY TOOLKIT", style="dim white")),
+    )
+    return Panel(
+        content,
+        title="[bold red]☠ CHAOS-CONTROL ☠[/bold red]",
+        subtitle="[dim red]WELCOME TO THE CHAOS[/dim red]",
+        border_style=color,
+        box=box.DOUBLE,
+        padding=(1, 2),
+    )
+
 
 def banner() -> None:
-    art = r"""
-   ___ _  _   ___  ___  ___    ___ ___  _  _ ___
-  / __| || | / _ \/ __|/ __|  / __/ _ \| \| |   \
- | (__|  _ | (_) \__ \ (_ | | (_| (_) | .` | |) |
-  \___|_|_| \___/|___/\___|  \___\___/|_|\_|___/
-"""
-    console.print(f"[bold cyan]{art}[/bold cyan]")
-    console.print("[bold white]chaos control[/bold white] [dim]— all-in-one red team toolkit[/dim]\n")
+    with Live(_banner_frame(FRAMES[0]), console=console, auto_refresh=False) as live:
+        for i in range(12):
+            live.update(_banner_frame(FRAMES[i % len(FRAMES)]), refresh=True)
+            time.sleep(0.15)
 
 
 def info(msg: str) -> None:
-    console.print(f"[cyan][*][/cyan] {msg}")
+    console.print(f"[bright_red]☠[/bright_red] {msg}")
 
 
 def ok(msg: str) -> None:
-    console.print(f"[green][+][/green] {msg}")
+    console.print(f"[bold green]✔[/bold green] {msg}")
 
 
 def warn(msg: str) -> None:
-    console.print(f"[yellow][!][/yellow] {msg}")
+    console.print(f"[bold yellow]⚠[/bold yellow] {msg}")
 
 
 def err(msg: str) -> None:
-    console.print(f"[red][-][/red] {msg}")
+    console.print(f"[bold white on red] ✖ [/bold white on red] [red]{msg}[/red]")
 
 
 def step(msg: str) -> None:
-    console.print(f"[bold magenta][>][/bold magenta] {msg}")
+    console.print(f"[bold red]»[/bold red] [bold]{msg}[/bold]")
 
 
 def panel(title: str, body: str, color: str = CYAN) -> None:
-    console.print(Panel(body, title=title, border_style=color, box=box.ROUNDED))
+    console.print(
+        Panel(
+            body,
+            title=f"[bold red]☠ {title} ☠[/bold red]",
+            border_style=color,
+            box=box.DOUBLE,
+            padding=(1, 2),
+        )
+    )
+
+
+def make_table(title: str, columns: list[str], color: str = CYAN) -> Table:
+    t = Table(
+        title=f"[bold red]☠ {title} ☠[/bold red]",
+        border_style=color,
+        header_style="bold bright_red",
+        box=box.DOUBLE_EDGE,
+    )
+    for col in columns:
+        t.add_column(col, style="white", overflow="fold")
+    return t
 
 
 def table(title: str, columns: list[str], rows: list[list[str]], color: str = CYAN) -> None:
-    t = Table(title=title, border_style=color, box=box.SIMPLE_HEAVY, show_lines=False)
-    for col in columns:
-        t.add_column(col, style="bold white", overflow="fold")
+    t = make_table(title, columns, color)
     for row in rows:
         t.add_row(*[str(c) for c in row])
     console.print(t)
 
 
-def make_table(title: str, columns: list[str], color: str = CYAN) -> Table:
-    t = Table(title=title, border_style=color, box=box.SIMPLE_HEAVY)
-    for col in columns:
-        t.add_column(col, style="bold white", overflow="fold")
-    return t
-
-
-def progress(text: str):
+def progress(text: str) -> Progress:
     return Progress(
-        SpinnerColumn(),
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
+        SpinnerColumn(style="bright_red"),
+        TextColumn("[red]{task.description}"),
+        BarColumn(style="dark_red", complete_style="bright_red", finished_style="red"),
         TimeElapsedColumn(),
         console=console,
     )
