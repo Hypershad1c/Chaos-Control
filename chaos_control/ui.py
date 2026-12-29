@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import shlex
 
 from rich import box
 from rich.align import Align
@@ -146,3 +147,55 @@ def kv_table(title: str, data: dict[str, str], color: str = CYAN) -> None:
     for k, v in data.items():
         t.add_row(str(k), str(v))
     console.print(t)
+
+
+
+
+def interactive_loop() -> int:
+    ui.banner()
+    ui.info("Type a command (e.g. 'recon domain example.com --subdomains'), 'help', or 'exit'.")
+    while True:
+        try:
+            raw = console.input("[bold red]cc>[/bold red] ").strip()
+        except (EOFError, KeyboardInterrupt):
+            ui.warn("Bye.")
+            return 0
+        if not raw:
+            continue
+        if raw in ("exit", "quit", "q"):
+            return 0
+        if raw in ("help", "?"):
+            raw = "--help"
+
+        args = shlex.split(raw)
+        try:
+            cli.main(args=args, prog_name="cc", standalone_mode=False)
+        except click.ClickException as exc:
+            exc.show()
+        except SystemExit:
+            pass  # click's internal exits (e.g. --help) shouldn't kill the loop
+        except KeyboardInterrupt:
+            ui.warn("Interrupted.")
+        except Exception as exc:
+            ui.err(str(exc))
+
+
+def main(argv: list[str] | None = None) -> int:
+    utils.ensure_dirs()
+    config.ensure_config()
+    load_plugins()
+
+    if argv is None and len(sys.argv) == 1:
+        return interactive_loop()
+
+    try:
+        cli.main(args=argv, prog_name="chaos-ctl", standalone_mode=True)
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 0
+    except click.ClickException as exc:
+        exc.show()
+        return exc.exit_code
+    except KeyboardInterrupt:
+        ui.warn("Interrupted by user.")
+        return 130
+    return 0
