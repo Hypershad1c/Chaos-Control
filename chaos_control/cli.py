@@ -84,8 +84,7 @@ def cli(ctx: click.Context, check: bool) -> None:
         check_deps()
         ctx.exit()
     if ctx.invoked_subcommand is None:
-        ui.banner()
-        click.echo(ctx.get_help())
+       ctx.exit(interactive_loop()) 
 
 
 def load_plugins() -> None:
@@ -126,6 +125,31 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     return 0
 
+import shlex
+
+def interactive_loop() -> int:
+    click.echo(cli.get_help(click.Context(cli)))
+    ui.info("Type a command, 'help', or 'exit'.")
+    while True:
+        try:
+            raw = input("cc> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            ui.warn("Bye.")
+            return 0
+        if not raw:
+            continue
+        if raw in ("exit", "quit", "q"):
+            return 0
+        if raw in ("help", "?"):
+            raw = "--help"
+        try:
+            cli.main(args=shlex.split(raw), prog_name="cc", standalone_mode=False)
+        except click.ClickException as exc:
+            exc.show()
+        except SystemExit:
+            pass
+        except Exception as exc:
+            ui.err(str(exc))
 
 if __name__ == "__main__":
     sys.exit(main())
