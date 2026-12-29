@@ -35,23 +35,20 @@ TEMPLATES = {
     },
 }
 
-LOGIN_FORM_TEMPLATE = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>{title}</title>
-<style>
-body{{font-family:Segoe UI,Arial,sans-serif;background:#f3f2f1;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}}
-.card{{background:#fff;padding:44px 40px;width:420px;box-shadow:0 2px 12px rgba(0,0,0,.18);border-radius:6px}}
-.brand{{font-size:22px;font-weight:600;color:#1a73e8;margin-bottom:22px}}
-label{{display:block;font-size:14px;color:#333;margin:14px 0 4px}}
-input{{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font-size:15px;box-sizing:border-box}}
-button{{margin-top:26px;width:100%;padding:11px;background:#0067b8;border:0;color:#fff;font-size:15px;border-radius:4px;cursor:pointer}}
-.note{{margin-top:18px;font-size:12px;color:#666}}
-</style></head><body>
-<div class="card"><div class="brand">{brand}</div>
+LOGIN_FORM_TEMPLATE = """<style>
+#cc-login-overlay{{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif}}
+#cc-login-overlay .cc-card{{background:#fff;padding:44px 40px;width:420px;max-width:90vw;box-shadow:0 2px 12px rgba(0,0,0,.18);border-radius:6px}}
+#cc-login-overlay .cc-brand{{font-size:22px;font-weight:600;color:#1a73e8;margin-bottom:22px}}
+#cc-login-overlay label{{display:block;font-size:14px;color:#333;margin:14px 0 4px}}
+#cc-login-overlay input{{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font-size:15px;box-sizing:border-box}}
+#cc-login-overlay button{{margin-top:26px;width:100%;padding:11px;background:#0067b8;border:0;color:#fff;font-size:15px;border-radius:4px;cursor:pointer}}
+#cc-login-overlay .cc-note{{margin-top:18px;font-size:12px;color:#666}}
+</style>
+<div id="cc-login-overlay"><div class="cc-card"><div class="cc-brand">{brand}</div>
 <form method="POST" action="{action}">
 {fields}
 <button type="submit">Sign in</button>
-</form><div class="note">Your session will be redirected after verification.</div></div>
-</body></html>"""
+</form><div class="cc-note">Your session will be redirected after verification.</div></div></div>"""
 
 
 def _render_fields(fields: list[tuple[str, str, str]]) -> str:
