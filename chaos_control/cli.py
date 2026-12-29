@@ -127,30 +127,98 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _prompt_param(param: click.Parameter) -> list[str]:
+    """Ask the user for one Click parameter's value(s), return the CLI tokens for it."""
+    label = param.human_readable_name
+
+    if isinstance(param, click.Argument):
+        required = param.required
+        suffix = "" if required else " (optional, blank to skip)"
+        val = ui.console.input(f"  {label}{suffix}: ").strip()
+        return [val] if val else []
+
+    # click.Option from here on
+    flag_opt = param.opts[0]
+
+    if param.is_flag:
+        ans = ui.console.input(f"  {flag_opt}? [y/N]: ").strip().lower()
+        return [flag_opt] if ans in ("y", "yes") else []
+
+    if isinstance(param.type, click.Choice):
+        choices = param.type.choices
+        ui.info(f"{flag_opt} — choose one (blank = default):")
+        for i, c in enumerate(choices, 1):
+            ui.console.print(f"    {i}. {c}")
+        sel = ui.console.input("  > ").strip()
+        if not sel:
+            return []
+        try:
+            return [flag_opt, choices[int(sel) - 1]]
+        except (ValueError, IndexError):
+            ui.err("Invalid choice, skipping.")
+            return []
+
+    default = param.default
+    hint = f" [{default}]" if default not in (None, False, "") else " (optional, blank to skip)"
+    val = ui.console.input(f"  {flag_opt}{hint}: ").strip()
+    return [flag_opt, val] if val else []
+
+
+def _run_command(cmd: click.Command, path: list[str]) -> None:
+    args = list(path)
+    for param in cmd.params:
+        if param.name == "help":
+            continue
+        args.extend(_prompt_param(param))
+    try:
+        cli.main(args=args, prog_name="cc", standalone_mode=False)
+    except click.ClickException as exc:
+        exc.show()
+    except (SystemExit, click.exceptions.Exit):
+        pass
+    except KeyboardInterrupt:
+        ui.warn("Interrupted.")
+    except Exception as exc:  # pragma: no cover
+        ui.err(str(exc))
+    ui.console.input("\n[dim]Press Enter to continue...[/dim]")
+
+
+def _menu(group: click.Group, path: list[str]) -> None:
+    while True:
+        names = sorted(group.commands.keys())
+        title = " ".join(path) if path else "main menu"
+        ui.info(f"[{title}]")
+        for i, name in enumerate(names, 1):
+            cmd = group.commands[name]
+            help_txt = cmd.get_short_help_str(limit=60)
+            ui.console.print(f"  [bold red]{i}[/bold red]. {name} — {help_txt}")
+        ui.console.print(f"  [bold red]0[/bold red]. {'back' if path else 'exit'}")
+
+        sel = ui.console.input("cc> ").strip().lower()
+        if sel in ("0", "", "exit", "quit", "q", "back"):
+            return
+
+        try:
+            name = names[int(sel) - 1]
+        except (ValueError, IndexError):
+            ui.err("Invalid choice.")
+            continue
+
+        cmd = group.commands[name]
+        if isinstance(cmd, click.Group):
+            _menu(cmd, path + [name])
+        else:
+            _run_command(cmd, path + [name])
+
+
 def interactive_loop() -> int:
     ui.banner()
-    click.echo(cli.get_help(click.Context(cli)))
-    ui.info("Type a command, 'help', or 'exit'.")
-    while True:
-        try:
-            raw = input("cc> ").strip()
-        except (EOFError, KeyboardInterrupt):
-            ui.warn("Bye.")
-            return 0
-        if not raw:
-            continue
-        if raw in ("exit", "quit", "q"):
-            return 0
-        if raw in ("help", "?"):
-            raw = "--help"
-        try:
-            cli.main(args=shlex.split(raw), prog_name="cc", standalone_mode=False)
-        except click.ClickException as exc:
-            exc.show()
-        except SystemExit:
-            pass
-        except Exception as exc:
-            ui.err(str(exc))
+    try:
+        _menu(cli, [])
+    except (EOFError, KeyboardInterrupt):
+        ui.warn("Bye.")
+    return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
