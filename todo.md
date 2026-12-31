@@ -109,6 +109,19 @@
 - [ ] **UART/JTAG** - Firmware extraction, bootloader unlock, debug access
 - [ ] **iButton / 1-Wire** - Dallas key emulation, temperature sensor abuse
 
+
+
+### 13. Rootkit / Kernel-Level Persistence
+- [ ] **Userland Rootkit** - LD_PRELOAD hooking, function interposition, API hooking (Windows: IAT/EAT/DLL proxy)
+- [ ] **Kernel Rootkit (Linux)** - LKM development, syscall table hooking, ftrace/kprobes, kernel module hiding
+- [ ] **Kernel Rootkit (Windows)** - Driver development (WDM/KMDF), SSDT hooking, DKOM, Direct Kernel Object Manipulation
+- [ ] **Bootkit / Firmware** - MBR/VBR infection, UEFI bootkit, SPI flash persistence, Option ROM
+- [ ] **Memory-Only Rootkit** - Reflective DLL injection, process hollowing, thread execution hijacking
+- [ ] **eBPF Rootkit** - eBPF programs for stealth tracing, socket filtering, kernel function hooking
+- [ ] **Hypervisor Rootkit** - Virtualization-based rootkit (Blue Pill), VT-x/AMD-V, SMM rootkit
+- [ ] **Rootkit Detection Evasion** - Anti-debug, anti-VM, timing checks, hardware breakpoint detection
+- [ ] **Covert Channels** - ICMP/DNS/HTTP tunneling, steganography, timing channels, hardware covert channels
+
 ## CORE IMPROVEMENTS
 
 ### UI/UX Fixes
